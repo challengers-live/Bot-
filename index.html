@@ -327,11 +327,11 @@ const pick = (o, ks) => { for (const k of ks) if (o[k] != null && o[k] !== "") r
 const gName = id => groups.find(g => g.id === id)?.group_name || "Unknown group";
 function mkRec(o, type) {
  const phone = String(pick(o, ["phone","phone_number","member_phone","sender","sender_number","number"]));
- const hash = String(pick(o, ["phone_hash","member_hash","user_hash"]));
+ const hash = String(pick(o, ["phone_hash","member_hash","user_hash","member_id"]));
  const t = o.created_at || o.banned_at || "";
  return {type, ts:Date.parse(t) || 0, gid:o.group_id || o.source_group_id || "", group:gName(o.group_id || o.source_group_id),
-  phone, hash, key:phone || hash, msg:String(pick(o, ["message","message_text","text","content","body"])),
-  reason:String(o.reason || ""), action:String(o.action || o.event_type || ""), level:0, active:o.active, raw:o};
+  phone, hash, key:hash || phone, msg:String(pick(o, ["message","message_text","text","content","body"])),
+  reason:String(o.reason || (typeof o.details === "string" ? o.details : "")), name:String(o.display_name || ""), action:String(o.action || o.event_type || ""), level:0, active:o.active, raw:o};
 }
 function buildRecords() {
  records = [];
@@ -340,7 +340,7 @@ function buildRecords() {
   const type = /unban/.test(a) ? "unban" : /ban|remov|kick/.test(a) ? "ban" : /warn/.test(a) ? "warn" : "log";
   const r = mkRec(l, type); r.fromLog = true;
   if (type === "warn") {
-   const n = Number(pick(l, ["warning_count","warning_number","warn_count","strike"])) || Number((a + " " + r.reason.toLowerCase()).match(/(\d+)\s*(?:st|nd|rd|th|\/)/)?.[1]) || 0;
+   const n = Number(pick(l, ["warning_number","warning_count","warn_count","strike"])) || Number((a + " " + r.reason.toLowerCase()).match(/(\d+)\s*(?:st|nd|rd|th|\/)/)?.[1]) || 0;
    r.level = n;
   }
   records.push(r);
@@ -362,7 +362,7 @@ function inTab(r, t) {
  if (t === "ban") return r.type === "ban";
  return r.type === "unban";
 }
-function who(r) { return r.phone || (r.hash ? "Member " + r.hash.slice(0, 8) + "…" : "Unknown member"); }
+function who(r) { return r.phone || r.name || (r.hash ? "Member " + r.hash.slice(0, 8) + "…" : "Unknown member"); }
 function fmt(ts) { return ts ? new Date(ts).toLocaleString([], {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"}) : ""; }
 function baseFilter() {
  const q = $("recordSearch").value.toLowerCase().trim(), qd = q.replace(/\D/g, ""), gid = $("groupFilter").value, days = Number($("periodFilter").value);
