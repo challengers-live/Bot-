@@ -70,7 +70,9 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:10px}
  </div>
  <div class="field">
   <label for="password">Password</label>
-  <input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+  <input id="password" type="password" autocomplete="current-password" placeholder="Enter password" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button type="button" id="showPasswordBtn">Show password</button>
+  <span class="muted" id="passwordInfo"></span>
  </div>
  <div class="actions">
   <button class="primary" id="loginBtn">Login</button>
@@ -484,6 +486,17 @@ function renderLogs() {
 }
 
 $("loginBtn").addEventListener("click",login);
+function passwordInfo() {
+ const v = $("password").value;
+ $("passwordInfo").textContent = v ? v.length + " characters" + (v !== v.trim() ? " (shuru ya aakhir mein space hai)" : "") : "";
+}
+$("password").addEventListener("input",passwordInfo);
+$("showPasswordBtn").addEventListener("click",()=>{
+ const hidden = $("password").type === "password";
+ $("password").type = hidden ? "text" : "password";
+ $("showPasswordBtn").textContent = hidden ? "Hide password" : "Show password";
+ passwordInfo();
+});
 $("logoutBtn").addEventListener("click",logout);
 $("refreshBtn").addEventListener("click",refreshDashboard);
 $("groupSelect").addEventListener("change",loadSelectedSettings);
@@ -504,4 +517,4 @@ sb.auth.onAuthStateChange((_event,session)=>{
 checkSession();
 </script>
 </body>
-</html>
+ </html>
